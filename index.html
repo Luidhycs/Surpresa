@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relembrando Momentos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            background: #270a0a;
+            background: radial-gradient(circle at 30% 40%, #1e1315 0%, #090607 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.8rem;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(rgba(155, 34, 34, 0.356) 1px, transparent 1px),
+                radial-gradient(rgb(61, 9, 0) 1px, transparent 1px);
+            background-size: 40px 40px, 80px 80px;
+            background-position: 0 0, 20px 20px;
+            pointer-events: none;
+        }
+
+        .game-container {
+            width: 1330px;
+            background: rgba(250, 240, 235, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 2.5rem;
+            box-shadow:
+                0 30px 50px -15px rgba(0, 0, 0, 0.7),
+                inset 0 1px 4px rgba(255, 245, 240, 0.6);
+            padding: 2.2rem 2rem 2.5rem;
+            border: 1px solid rgb(235, 210, 200);
+            position: relative;
+            transition: box-shadow 0.4s ease;
+        }
+
+        .progress-area {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin-bottom: 2.2rem;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 500;
+            color: #f0e2db;
+            letter-spacing: 2px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            padding: 0.2rem 0.4rem;
+            background: rgba(60, 30, 35, 0.7);
+            border-radius: 100px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(220, 180, 170, 0.3);
+        }
+
+        .heart-icon {
+            color: #ffb7b0;
+            font-size: 1.2rem;
+            filter: drop-shadow(0 0 6px #ff9e95);
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 0.8rem;
+            background: rgba(30, 20, 22, 0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 100px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(180, 130, 120, 0.2);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg,
+                    #ffaa99,
+                    #ff7e7e,
+                    #cc5a5a);
+            border-radius: 100px;
+            transition: width 0.6s cubic-bezier(0.34, 1.3, 0.55, 1);
+            box-shadow:
+                0 0 15px #ff8a7a,
+                0 0 30px #ff4f4f;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.4),
+                    transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .card-stage {
+            perspective: 2500px;
+            margin-bottom: 2rem;
+        }
+
+        .flashcard {
+            background: transparent;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            position: relative;
+            transform-style: preserve-3d;
+            transition:
+                transform .9s cubic-bezier(.22, 1.2, .36, 1),
+                box-shadow .6s ease;
+            border-radius: 2rem;
+            cursor: pointer;
+            will-change: transform;
+        }
+
+        /* profundidade ao girar */
+        .flashcard.flipping {
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1.5rem;
+            box-shadow:
+                0 20px 35px -10px rgba(0, 0, 0, 0.5),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 215, 200, 0.4);
+        }
+
+        .front {
+            background: #1f1417;
+            background: radial-gradient(circle at 70% 30%, #2d1c20, #150d0f);
+            color: #fff5ed;
+            border: 1px solid rgba(255, 180, 160, 0.3);
+            transform: rotateY(0deg);
+        }
+
+        .back {
+            background: #281b1d;
+            background: radial-gradient(circle at 30% 70%, #3a282b, #1a1113);
+            color: #ffebe5;
+            transform: rotateY(180deg);
+            border: 1px solid rgba(255, 200, 180, 0.3);
+        }
+
+        .card-question {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #ffeae3;
+            text-align: center;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgb(133, 38, 21);
+            letter-spacing: -0.5px;
+            line-height: 1.4;
+        }
+
+        .front p {
+            font-size: 1.2rem;
+            color: #ffd9cc;
+            font-weight: 400;
+            font-style: italic;
+            border-top: 1px solid rgba(255, 180, 160, 0.5);
+            padding-top: 1rem;
+            opacity: 0.9;
+        }
+
+        .back p {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #ffece3;
+            text-align: center;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .back span {
+            font-size: 1rem;
+            color: #ffd6c2;
+            background: rgb(66, 9, 9);
+            backdrop-filter: blur(4px);
+            padding: 0.5rem 1.4rem;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 170, 150, 0.4);
+            letter-spacing: 0.5px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.2rem;
+            margin: 1.5rem 0 1.8rem;
+        }
+
+        .option-btn {
+            background: rgba(30, 20, 22, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgb(255, 200, 190);
+            color: #630b0b;
+            font-size: 1.15rem;
+            font-weight: 500;
+            padding: 1.1rem 0.6rem;
+            border-radius: 1.2rem;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1);
+            box-shadow:
+                0 8px 0 rgba(10, 5, 5, 0.5),
+                0 10px 20px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            letter-spacing: 0.3px;
+            text-shadow: 0 1px 2px black;
+        }
+
+        .option-btn:hover {
+            background: rgba(60, 35, 40, 0.9);
+            border-color: rgba(255, 160, 140, 0.5);
+            transform: translateY(-2px);
+            box-shadow:
+                0 10px 0 rgba(10, 5, 5, 0.5),
+                0 15px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .option-btn.correct-guess {
+            background: linear-gradient(145deg, #cc7a6b, #b55a4a);
+            border-color: #ffd6c2;
+            color: white;
+            box-shadow:
+                0 0 20px #ff9a7a,
+                0 8px 0 #5a2e2e;
+            text-shadow: 0 1px 3px black;
+            animation: correctPulse 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .option-btn:disabled {
+            opacity: 0.5;
+            box-shadow: 0 4px 0 #2a1a1a;
+            transform: translateY(4px);
+            pointer-events: none;
+            filter: grayscale(0.5);
+        }
+
+        .hint-dica {
+            background: rgba(45, 30, 32, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 190, 170, 0.4);
+            color: #ffded3;
+            padding: 0.8rem 2rem;
+            border-radius: 3rem;
+            font-size: 1rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            box-shadow: 0 6px 0 #1e1214;
+            transition: all 0.1s ease;
+            cursor: pointer;
+            width: fit-content;
+            margin: 0 auto 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .hint-dica:hover {
+            background: rgba(70, 45, 50, 0.9);
+            border-color: rgba(255, 170, 150, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #1e1214;
+        }
+
+        .hint-text {
+            background: rgba(25, 15, 18, 0.85);
+            backdrop-filter: blur(8px);
+            color: #ffdbcf;
+            padding: 1rem 1.6rem;
+            border-radius: 1.5rem;
+            font-size: 1.1rem;
+            margin-top: 0.8rem;
+            text-align: center;
+            border: 1px solid rgba(255, 170, 150, 0.4);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            animation: fadeSlide 0.3s ease;
+        }
+
+        .comment-bubble {
+            background: rgba(45, 25, 30, 0.9);
+            backdrop-filter: blur(10px);
+            color: #ffe9df;
+            padding: 1.2rem 2rem;
+            border-radius: 2rem 2rem 2rem 0.5rem;
+            font-size: 1.2rem;
+            font-weight: 400;
+            margin-top: 1.8rem;
+            text-align: center;
+            border: 1px solid rgba(255, 190, 170, 0.3);
+            word-break: break-word;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            animation: slideUp 0.4s ease;
+            line-height: 1.5;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .conclusion-screen {
+            text-align: center;
+            padding: 2rem 2rem 2.5rem;
+            background: rgba(20, 12, 14, 0.85);
+            backdrop-filter: blur(16px);
+            border-radius: 2.5rem;
+            border: 1px solid rgba(255, 200, 180, 0.3);
+            box-shadow:
+                0 25px 40px -10px black,
+                inset 0 1px 3px rgba(255, 220, 200, 0.2);
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .conclusion-screen h2 {
+            color: #ffe0d4;
+            font-size: 2.2rem;
+            margin-bottom: 0.8rem;
+            text-shadow: 0 0 15px rgba(255, 140, 120, 0.5);
+            letter-spacing: -0.5px;
+        }
+
+        .conclusion-screen p {
+            font-size: 1.5rem;
+            background: rgba(200, 130, 120, 0.2);
+            border-radius: 3rem;
+            padding: 0.7rem 1.5rem;
+            color: #ffdad2;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 180, 160, 0.3);
+        }
+
+        #finalLove {
+            font-size: 1.1rem !important;
+            margin-top: 1.5rem !important;
+            color: #ffe1d6 !important;
+            background: rgba(30, 18, 20, 0.6) !important;
+            line-height: 1.6;
+            padding: 1.4rem !important;
+            border-radius: 1.8rem !important;
+            border-left: 4px solid #ffa28b;
+        }
+
+        .btn-reset {
+            background: linear-gradient(145deg, #b36b63, #8c4f4a);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            font-size: 1.3rem;
+            border-bottom: 5px solid #4c2c2a;
+            transition: all 0.08s linear;
+            margin-top: 1.8rem;
+            cursor: pointer;
+            text-shadow: 0 1px 3px black;
+            letter-spacing: 1.5px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-reset:hover {
+            background: linear-gradient(145deg, #c47a72, #9e5b55);
+            border-bottom-width: 3px;
+            transform: translateY(2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-reset:active {
+            border-bottom-width: 2px;
+            transform: translateY(3px);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .small-note {
+            color: #e6cbc3;
+            font-size: 0.8rem;
+            margin-top: 0.8rem;
+            font-weight: 400;
+            opacity: 0.8;
+            letter-spacing: 0.5px;
+        }
+
+        .heart-icon {
+            color: #ffaa99;
+            font-size: 1.3rem;
+            filter: drop-shadow(0 0 8px #ff7a6b);
+        }
+
+        /* Glassmorphism refinado */
+        .game-container,
+        .option-btn,
+        .hint-dica,
+        .hint-text,
+        .comment-bubble,
+        .conclusion-screen {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1113;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #a06762;
+            border-radius: 20px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c4837a;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            padding: 0;
+        }
+
+        .game-container {
+            max-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.4rem;
+        }
+
+        /* Área dinâmica (cards + botões) ocupa espaço restante */
+        #dynamicCore {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+        }
+
+        /* Card menor para caber sem scroll */
+        .flashcard {
+            aspect-ratio: 16 / 9;
+            max-height: 38vh;
+        }
+
+        /* Reduz espaçamentos gerais */
+        .progress-area {
+            margin-bottom: 1rem;
+        }
+
+        .options-grid {
+            margin: 1rem 0;
+        }
+
+        /* Texto um pouco menor em telas baixas */
+        @media (max-height: 750px) {
+            .card-question {
+                font-size: 1.4rem;
+            }
+
+            .back p {
+                font-size: 1.2rem;
+            }
+
+            .option-btn {
+                padding: 0.8rem;
+                font-size: 1rem;
+            }
+        }
+
+        /* Transição do core */
+        #dynamicCore {
+            transition: opacity .35s ease, transform .35s ease;
+        }
+
+        /* Saindo */
+        .core-exit {
+            opacity: 0;
+            transform: translateY(20px) scale(.97);
+        }
+
+        /* Entrando */
+        .core-enter {
+            opacity: 0;
+            transform: translateY(-20px) scale(.97);
+        }
+
+        /* Efeito de dissolução da página */
+        .page-dissolve {
+            animation: dissolveOut 2.2s ease forwards;
+        }
+
+        @keyframes dissolveOut {
+            0% {
+                opacity: 1;
+                filter: blur(0);
+            }
+
+            100% {
+                opacity: 0;
+                filter: blur(18px);
+            }
+        }
+
+        /* Coração dourado final */
+        #goldenHeart {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, #140803 0%, #000 70%);
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #goldenHeart.show {
+            opacity: 1;
+        }
+
+        .heart-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff7c7, #ffd700);
+            box-shadow: 0 0 12px #ffd700;
+        }
+
+
+        /* Final CSS*/
+    </style>
+</head>
+
+<body>
+
+    <canvas id="confetti-canvas" class="confetti-canvas" style="display: none;"></canvas>
+
+    <div class="game-container" id="gameContainer">
+        <!-- BARRA DE PROGRESSO animada -->
+        <div class="progress-area">
+            <div class="progress-label">
+                <span class="heart-icon">❤️</span>
+                <span id="progressText">0/4 memórias</span>
+                <span class="heart-icon">❤️</span>
+            </div>
+            <div class="bar-bg">
+                <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- ONDE A MAGIA ACONTECE (cards) -->
+        <div id="dynamicCore"></div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // ---------- TEMA VINHO + BEGE · FLASHCARDS SURPRESA ----------
+            // Cards com perguntas, opções, respostas, dicas e comentários afetivos.
+            const CARDS_DATA = [
+                {
+                    question: "Quando foi o nosso primeiro passo, em meio a uma ansiedade e uma certa vergonha?",
+                    options: ["15 de Outubro", "7 de setembro", "12 de Novembro", "15 de Setembro"],
+                    correct: 3,
+                    hint: "🌹 Tudo o que construímos... começa em algum momento, não?",
+                    comment: "Sim! O começo foi tão sincero e puro... Ainda lembra daquele frio na barriga só esperando o momento certo, assim como a queda do letreiro kk.",
+                    backExtra: "Ter roubado seu primeiro beijo naquele dia se tornou um momento tão especial e inesquecível, faria tudo de novo.!"
+                },
+                {
+                    question: "Lembra o que fizemos no dia em dormimos juntos pela primeira vez? 🛏️",
+                    options: ["Festa na piscina de sua casa", "Encotro na praia da ilha", "Passamos o dia testando poses de casal", "Apreciando a vista do estacionamento antes de cair"],
+                    correct: 2,
+                    hint: "🌹 Onde fizemos descobertas, desde de poses fofas à aquelas de putaria, dança no balcão ao som de musica lenta…",
+                    comment: "Deviamos ter testado todas poses, mas a que mais me marcou foi você dançando lindamente no balcão da cozinha, fiquei admirando sem palavras com a rosa na boca.",
+                    backExtra: "Que dia incrivel! Confesso que a dança no balcão foi algo que ficou gravado na minha mente, tão sexy e linda ao mesmo tempo.!"
+                },
+                {
+                    question: "Onde foi nosso primeiro 'eu te amo'?",
+                    options: ["Abaçados na cama do quarto de casa", "No letreiro da Capital", "No restaurante do primeiro beijo", "No encontro na praia da ilha"],
+                    correct: 0,         // Abaçados na cama do quarto de casa 
+                    hint: "Quando meu presente mais importante deixou de ser um urso... e meu coração foi entregue.",
+                    comment: "Uma curiosidade que você não sabe, mas eu tinha uma fala na cabeça, mas você perguntou se não ia fazer o gol. Eu esqueci tudo, então decidi ser sincero.",
+                    backExtra: "Ter você em meus braços se tornou meu presente mais precioso. Te amo! ❤️"
+                },
+                {
+                    question: "O que você me mandou quando a seguraça do hotel não deixou a gente dividir o mesmo quarto? 🏨",
+                    options: ["Uma mensangem de conforto", "Uma ligação em vídeo de lingerie sensual", "Gifs bobos para descontrair ", "Varios xingamentos para o hotel"],
+                    correct: 1,          // ligação em video de langeri sensual
+                    hint: "Arroz cremoso com sabor da terra... e vinho tinto.",
+                    comment: "Você foi tão criativa e sexy, me deixou sem palavras, e eu amei cada segundo daquela ligação. Dormir a noite toda sonhando com você.",
+                    backExtra: "Aquela ligação foi tão quente que até o hotel sentiu o calor e tentou separar a gente, mas não conseguiram!"
+                }
+            ];
+
+            // Estado global
+            let currentIndex = 0;
+            let hitsCount = 0;
+            let totalCards = CARDS_DATA.length;
+            let gameFinished = false;
+            let cardFlipped = false;      // controle da animação 3D
+            let canInteract = true;       // evita múltiplos acertos
+            let currentCorrect = 0;
+
+            // DOM elements
+            const dynamicCore = document.getElementById('dynamicCore');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const gameContainer = document.getElementById('gameContainer');
+            const confettiCanvas = document.getElementById('confetti-canvas');
+            let ctxConfetti = confettiCanvas.getContext('2d');
+            let animationFrame = null;
+            let confettiParticles = [];
+
+            // ---------- FUNÇÕES DE CONFETTI (romântico) ----------
+            function startConfetti() {
+                confettiCanvas.style.display = 'block';
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+
+                confettiParticles = [];
+                for (let i = 0; i < 80; i++) {
+                    confettiParticles.push({
+                        x: Math.random() * confettiCanvas.width,
+                        y: Math.random() * confettiCanvas.height * 0.2, // começa parte superior
+                        size: Math.random() * 8 + 4,
+                        speedY: Math.random() * 7 + 5,
+                        speedX: Math.random() * 4 - 2,
+                        color: `rgb(${180 + Math.floor(Math.random() * 50)}, ${70 + Math.floor(Math.random() * 40)}, ${80 + Math.floor(Math.random() * 30)})`, // tons vinho/bege
+                        rotation: Math.random() * 360
+                    });
+                }
+                if (animationFrame) cancelAnimationFrame(animationFrame);
+                drawConfetti();
+            }
+
+            function drawConfetti() {
+                if (!confettiCanvas || confettiCanvas.style.display === 'none') return;
+                ctxConfetti.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+                let anyVisible = false;
+                confettiParticles.forEach(p => {
+                    p.y += p.speedY * 0.15;
+                    p.x += p.speedX * 0.15;
+                    p.rotation += 0.6;
+
+                    if (p.y < confettiCanvas.height + 30) anyVisible = true;
+
+                    ctxConfetti.save();
+                    ctxConfetti.translate(p.x, p.y);
+                    ctxConfetti.rotate(p.rotation * Math.PI / 180);
+                    ctxConfetti.fillStyle = p.color;
+                    ctxConfetti.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.5);
+                    ctxConfetti.restore();
+                });
+
+                // reset particles que saíram
+                confettiParticles = confettiParticles.map(p => {
+                    if (p.y > confettiCanvas.height + 30) {
+                        p.y = -20;
+                        p.x = Math.random() * confettiCanvas.width;
+                        p.speedY = Math.random() * 6 + 5;
+                    }
+                    return p;
+                });
+
+                if (gameFinished) {
+                    animationFrame = requestAnimationFrame(drawConfetti);
+                } else {
+                    // se saiu da tela final, para o confetti
+                    confettiCanvas.style.display = 'none';
+                    cancelAnimationFrame(animationFrame);
+                }
+            }
+
+            function stopConfetti() {
+                confettiCanvas.style.display = 'none';
+                if (animationFrame) cancelAnimationFrame(animationFrame);
+                confettiParticles = [];
+            }
+
+            // ---------- ATUALIZAR PROGRESSO (animado) ----------
+            function updateProgress() {
+                let percent = (hitsCount / totalCards) * 100;
+                progressFill.style.width = percent + '%';
+                progressText.innerText = `${hitsCount}/${totalCards} memórias`;
+            }
+
+            // ---------- VIRADA 3D DA CARTA ----------
+            function flipCard(showBack) {
+                const cardElement = document.getElementById('flashcard-3d');
+                if (!cardElement) return;
+
+                cardElement.classList.add('flipping');
+
+                if (showBack) {
+                    cardElement.style.transform = 'rotateY(180deg) scale(1.02)';
+                    cardFlipped = true;
+                } else {
+                    cardElement.style.transform = 'rotateY(0deg) scale(1)';
+                    cardFlipped = false;
+                }
+
+                setTimeout(() => {
+                    cardElement.classList.remove('flipping');
+                }, 600);
+            }
+
+            // ---------- RENDER CARTA ATUAL ----------
+            function renderCurrentCard() {
+                if (gameFinished) return;
+                if (currentIndex >= totalCards) {
+                    showConclusionScreen();
+                    return;
+                }
+
+                const card = CARDS_DATA[currentIndex];
+                currentCorrect = card.correct;
+                cardFlipped = false;
+                canInteract = true;
+
+                let html = `
+                    <div class="card-stage">
+                        <div class="flashcard" id="flashcard-3d" onclick="window.toggleFlip()">
+                            <div class="card-face front">
+                                <div class="card-question">❓ ${card.question}</div>
+                                <p>acerte para virar ⇄</p>
+                            </div>
+                            <div class="card-face back">
+                                <p>💕 ${card.backExtra}</p>
+                                <span>${card.correct !== undefined ? card.options[card.correct] : ''}</span>
+                                <div style="margin-top:1rem;">❤️</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="options-grid" id="optionsGrid">
+                        ${card.options.map((opt, idx) =>
+                    `<button class="option-btn" data-opt-index="${idx}" onclick="window.checkAnswer(${idx})">${opt}</button>`
+                ).join('')}
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; align-items:center;">
+                        <button class="hint-dica" onclick="window.showHint()">
+                            <span style="font-size:1.4rem;">🍷</span> dica
+                        </button>
+                        <div id="hintContainer" class="hint-text hidden"></div>
+                    </div>
+
+                    <div id="commentContainer" class="comment-bubble hidden"></div>
+                `;
+
+                dynamicCore.replaceChildren(
+                    (() => {
+                        const wrapper = document.createElement("div");
+                        wrapper.innerHTML = html;
+                        return wrapper;
+                    })()
+                );
+                // esconde comentário ao iniciar carta
+                document.getElementById('commentContainer')?.classList.add('hidden');
+                document.getElementById('hintContainer')?.classList.add('hidden');
+            }
+
+            // ---------- LÓGICA DE ACERTO ----------
+            window.checkAnswer = function (selectedIdx) {
+                if (!canInteract) return;
+                if (gameFinished) return;
+                const card = CARDS_DATA[currentIndex];
+                if (!card) return;
+
+                const optionsBtns = document.querySelectorAll('.option-btn');
+
+                // desabilita todos após responder
+                canInteract = false;
+                optionsBtns.forEach(btn => { btn.disabled = true; });
+
+                const isCorrect = (selectedIdx === card.correct);
+
+                if (isCorrect) {
+                    // Acerto! incrementa progresso
+                    hitsCount++;
+                    updateProgress();
+
+                    // destaca botão correto
+                    optionsBtns[card.correct]?.classList.add('correct-guess');
+
+                    // mostra comentário afetivo
+                    const commentBox = document.getElementById('commentContainer');
+                    commentBox.classList.remove('hidden');
+                    commentBox.innerHTML = `💬 ${card.comment}`;
+
+                    // vira a carta para o verso? (só pra mostrar info)
+                    flipCard(true);
+
+                    // Próxima carta após 2.1s
+                    setTimeout(() => {
+                        if (currentIndex < totalCards - 1) {
+                            currentIndex++;
+                            renderCurrentCard();
+                        } else {
+                            // completou!
+                            currentIndex++; // para entrar no fim
+                            showConclusionScreen();
+                        }
+                    }, 4500);
+                } else {
+                    // errou - não incrementa progresso; feedback na dica/comentário?
+                    const commentBox = document.getElementById('commentContainer');
+                    commentBox.classList.remove('hidden');
+                    commentBox.innerHTML = `☹️ não foi essa... tente outra ou peça uma dica.`;
+                    // reabilita? mas não pode clicar no mesmo? Vamos reabilitar se não acertou
+                    canInteract = true;
+                    optionsBtns.forEach(btn => { btn.disabled = false; });
+                    // desabilita apenas o botão errado?
+                    optionsBtns[selectedIdx].disabled = true; // desabilita só a errada
+                    optionsBtns[selectedIdx].style.opacity = '0.5';
+                }
+            };
+
+            // ---------- DICA ----------
+            window.showHint = function () {
+                const card = CARDS_DATA[currentIndex];
+                if (!card) return;
+                const hintDiv = document.getElementById('hintContainer');
+                hintDiv.classList.remove('hidden');
+                hintDiv.innerHTML = `${card.hint}`;
+            };
+
+            // ---------- VIRAR CARTA manual (toggle) ----------
+            window.toggleFlip = function () {
+                if (!cardFlipped && canInteract) return; // bloqueia virar antes do acerto
+
+                flipCard(!cardFlipped);
+
+                const cardEl = document.getElementById('flashcard-3d');
+                if (!cardEl) return;
+
+                if (cardFlipped) {
+                    cardEl.style.transform = 'rotateY(0deg)';
+                    cardFlipped = false;
+                } else {
+                    cardEl.style.transform = 'rotateY(180deg)';
+                    cardFlipped = true;
+                }
+            };
+
+            // ---------- TELA DE CONCLUSÃO COM CONFETES ----------
+            function showConclusionScreen() {
+                gameFinished = true;
+                gameContainer.style.boxShadow = "0 30px 60px -15px black, inset 0 1px 4px rgba(255, 245, 240, 0.3)";
+                stopConfetti(); // reset
+                startConfetti(); // confetes já!
+
+                // verifica se acertou todos? independente, celebra!
+                dynamicCore.innerHTML = `
+                    <div class="conclusion-screen">
+                        <div style="font-size: 5rem; color:#ffb0a0; filter: drop-shadow(0 0 20px #ff7a6b);">🥂❤️</div>
+                        <h2 style="color:#ffe4dc;">Parte de Nossa História</h2>
+                        <p style="font-size: 1.6rem; background: rgba(200, 130, 120, 0.25);">
+                            ${hitsCount}/${totalCards} memórias doces
+                        </p>
+
+                        <p id="finalLove" style="font-size:1.2rem; margin-top:1rem;"></p>
+
+                        <button class="btn-reset" onclick="window.resetGame()">reviver surpresa</button>
+                    </div>
+                `;
+
+                typeWriter(
+                    document.getElementById("finalLove"),
+                    "💞 Esses foram apenas alguns dos inúmeros momentos que moldaram nossa história e nos tornaram tão únicos, felizes e completamente apaixonados. Você foi a maior dádiva que a vida me deu foi você quem me transformou, quem me fez crescer e me tornar um homem de verdade. Sou imensamente grato por amar você e ser amado de volta, por ter sido escolhido para ser pai do Levi e por construir uma família ao seu lado. Por isso, quero que saiba que não apenas meu coração é seu, mas também meu corpo, minha mente, minha alma e toda a minha vida hoje e sempre. Não importa o que aconteça, meu amor por você vai além de sentimento e de promessa, é minha maior certeza, pois você, Anny D'Luddhiev é meu presente mais precioso… e eu te amo. 💞",
+                    45,
+                    () => {
+                        setTimeout(() => {
+                            document.getElementById("gameContainer").classList.add("page-dissolve");
+
+                            setTimeout(() => {
+                                document.getElementById("gameContainer").style.display = "none";
+                                document.getElementById("goldenHeart").classList.add("show");
+                                stopConfetti();
+                                createParticleHeart();
+                                
+                            }, 2200);
+
+                        }, 1200);
+                    }
+                );
+
+                // barra de progresso completa
+                progressFill.style.width = '100%';
+                progressText.innerText = `${hitsCount}/${totalCards} memórias`;
+            }
+
+            function typeWriter(el, text, speed = 50, onFinish) {
+                el.innerHTML = "";
+                let i = 0;
+
+                function write() {
+                    if (i < text.length) {
+                        el.innerHTML += text.charAt(i);
+                        i++;
+                        setTimeout(write, speed);
+                    } else {
+                        if (typeof onFinish === "function") {
+                            onFinish();
+                        }
+                    }
+                }
+                write();
+            }
+
+            function createParticleHeart() {
+                const container = document.getElementById("goldenHeart");
+                container.innerHTML = "";
+
+                const centerX = window.innerWidth / 2;
+                const centerY = window.innerHeight / 2;
+
+                const scale = 11;
+
+                for (let t = 0; t < Math.PI * 2; t += 0.035) {
+                    const x = 16 * Math.pow(Math.sin(t), 3);
+                    const y =
+                        13 * Math.cos(t) -
+                        5 * Math.cos(2 * t) -
+                        2 * Math.cos(3 * t) -
+                        Math.cos(4 * t);
+
+                    for (let i = 0; i < 3; i++) {
+                        const p = document.createElement("div");
+                        p.className = "heart-particle";
+
+                        const startX = Math.random() * window.innerWidth;
+                        const startY = Math.random() * window.innerHeight;
+
+                        p.style.left = startX + "px";
+                        p.style.top = startY + "px";
+
+                        container.appendChild(p);
+
+                        const targetX = centerX + x * scale + Math.random() * 6;
+                        const targetY = centerY - y * scale + Math.random() * 6;
+
+                        p.animate([
+                            { transform: `translate(0,0)`, opacity: 0 },
+                            { transform: `translate(${targetX - startX}px, ${targetY - startY}px)`, opacity: 1 }
+                        ], {
+                            duration: 2000 + Math.random() * 1000,
+                            easing: "ease-out",
+                            fill: "forwards"
+                        });
+                    }
+                }
+            }
+
+
+            // ---------- RESETAR JOGO ----------
+            window.resetGame = function () {
+                stopConfetti();
+                currentIndex = 0;
+                hitsCount = 0;
+                gameFinished = false;
+                canInteract = true;
+                updateProgress();
+                renderCurrentCard();
+            };
+
+            // Inicializar
+            function initGame() {
+                resetGame();
+                // ajusta confetti canvas resize
+                let resizeTimeout;
+
+                window.addEventListener('resize', () => {
+                    clearTimeout(resizeTimeout);
+                    resizeTimeout = setTimeout(() => {
+                        if (gameFinished) {
+                            confettiCanvas.width = window.innerWidth;
+                            confettiCanvas.height = window.innerHeight;
+                        }
+                    }, 150);
+                });
+            }
+
+            // expõe métodos globalmente
+            window.checkAnswer = window.checkAnswer;
+            window.showHint = window.showHint;
+            window.toggleFlip = window.toggleFlip;
+            window.resetGame = window.resetGame;
+
+            initGame();
+        })();
+    </script>
+    <div id="goldenHeart">
+        <div class="golden-heart"></div>
+    </div>
+
+</body>
+
+</html>
